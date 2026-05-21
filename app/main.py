@@ -11,7 +11,7 @@ BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v
 
 
 def read_file(file_path: str):
-    path = pathlib.Path("file_path")
+    path = pathlib.Path(file_path)
     file = open(path)
     content = file.read()
     file.close()
@@ -58,7 +58,10 @@ def main():
     if not chat.choices or len(chat.choices) == 0:
         raise RuntimeError("no choices in response")
 
-    tool_call = chat.choices[0].message.tool_calls[0] or None
+    tool_calls = chat.choices[0].message.tool_calls
+    if tool_calls:
+        tool_call = tool_calls[0]
+
     if not tool_call:
         print(chat.choices[0].message.content)
     else:
