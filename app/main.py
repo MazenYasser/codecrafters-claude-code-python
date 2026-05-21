@@ -13,11 +13,10 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("-p", required=True)
     args = p.parse_args()
-    messages = []
     if not API_KEY:
         raise RuntimeError("OPENROUTER_API_KEY is not set")
-
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
+    messages = [{"role": "user", "content": args.p}]
     while True:
         chat = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
