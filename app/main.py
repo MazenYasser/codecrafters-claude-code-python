@@ -1,11 +1,20 @@
 import argparse
 import os
 import sys
+import pathlib
 
 from openai import OpenAI
 
 API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
+
+
+def read_file(file_path: str):
+    path = pathlib.Path("file_path")
+    file = open(path)
+    content = file.read()
+    file.close()
+    return content
 
 
 def main():
@@ -45,12 +54,21 @@ def main():
     if not chat.choices or len(chat.choices) == 0:
         raise RuntimeError("no choices in response")
 
+    tool_call = chat.choices.message.tool_calls[0] or None
+    if tool_call:
+        function_name: str = tool_call.function.name
+        args: dict = tool_call.function.arguments
+        tool_result = tool_map.get(function_name)(**args)
+        print(tool_result)
+    else:
+        print(chat.choices[0].message.content)
+
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
-
-    # TODO: Uncomment the following line to pass the first stage
-    print(chat.choices[0].message.content)
 
 
 if __name__ == "__main__":
     main()
+
+
+tool_map: dict = {"read_file": read_file}
