@@ -54,7 +54,7 @@ def main():
     if not chat.choices or len(chat.choices) == 0:
         raise RuntimeError("no choices in response")
 
-    tool_call = chat.choices.message.tool_calls[0] or None
+    tool_call = chat.choices[0].message.tool_calls[0] or None
     if tool_call:
         function_name: str = tool_call.function.name
         args: dict = tool_call.function.arguments
