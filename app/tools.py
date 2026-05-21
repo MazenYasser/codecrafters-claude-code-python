@@ -1,5 +1,6 @@
 import json
 import pathlib
+import sys
 
 
 def execute_tool(tool_call):
@@ -7,7 +8,8 @@ def execute_tool(tool_call):
     args = tool_call.function.arguments
     args_dict = json.loads(args)
     tool_result = tool_map.get(function_name)(**args_dict)
-    print(tool_result)
+    print(f"tool_result: {tool_result}", file=sys.stderr)
+    return tool_result
 
 
 def read_file(file_path: str):

@@ -9,14 +9,11 @@ API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
 
 
-messages = []
-
-
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("-p", required=True)
     args = p.parse_args()
-
+    messages = []
     if not API_KEY:
         raise RuntimeError("OPENROUTER_API_KEY is not set")
 
@@ -24,7 +21,7 @@ def main():
     while True:
         chat = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
-            messages=[{"role": "user", "content": args.p}],
+            messages=messages,
             tools=[
                 {
                     "type": "function",
@@ -58,7 +55,7 @@ def main():
         else:
             for tool_call in tool_calls:
                 result = execute_tool(tool_call)
-                print(result, file=sys.stderr)
+                print(f"result: {result}", file=sys.stderr)
                 messages.append(
                     {"role": "tool", "tool_call_id": tool_call.id, "content": result}
                 )
