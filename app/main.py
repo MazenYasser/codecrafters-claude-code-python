@@ -1,7 +1,7 @@
 import argparse
 import os
 import sys
-from .tools import execute_tool
+from .tools import execute_tool, tool_definitions
 
 from openai import OpenAI
 
@@ -21,25 +21,7 @@ def main():
         chat = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
             messages=messages,
-            tools=[
-                {
-                    "type": "function",
-                    "function": {
-                        "name": "Read",
-                        "description": "Read and return the contents of a file",
-                        "parameters": {
-                            "type": "object",
-                            "properties": {
-                                "file_path": {
-                                    "type": "string",
-                                    "description": "The path pointing to the file to be read",
-                                }
-                            },
-                            "required": ["file_path"],
-                        },
-                    },
-                }
-            ],
+            tools=tool_definitions,
         )
 
         if not chat.choices or len(chat.choices) == 0:
