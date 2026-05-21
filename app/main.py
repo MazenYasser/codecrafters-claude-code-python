@@ -2,6 +2,7 @@ import argparse
 import os
 import sys
 import pathlib
+import json
 
 from openai import OpenAI
 
@@ -58,13 +59,14 @@ def main():
         raise RuntimeError("no choices in response")
 
     tool_call = chat.choices[0].message.tool_calls[0] or None
-    if tool_call:
-        function_name: str = tool_call.function.name
-        args: dict = tool_call.function.arguments
-        tool_result = tool_map.get(function_name)(**args)
-        print(tool_result)
-    else:
+    if not tool_call:
         print(chat.choices[0].message.content)
+    else:
+        function_name: str = tool_call.function.name
+        args = tool_call.function.arguments
+        args_dict = json.loads(args)
+        tool_result = tool_map.get(function_name)(**args_dict)
+        print(tool_result)
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
