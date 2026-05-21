@@ -18,7 +18,7 @@ def read_file(file_path: str):
     return content
 
 
-tool_map: dict = {"read_file": read_file}
+tool_map: dict = {"Read": read_file}
 
 
 def main():
@@ -38,7 +38,7 @@ def main():
             {
                 "type": "function",
                 "function": {
-                    "name": "read_file",
+                    "name": "Read",
                     "description": "Read and return the contents of a file",
                     "parameters": {
                         "type": "object",
@@ -61,15 +61,13 @@ def main():
     tool_calls = chat.choices[0].message.tool_calls
     if tool_calls:
         tool_call = tool_calls[0]
-
-    if not tool_call:
-        print(chat.choices[0].message.content)
-    else:
         function_name: str = tool_call.function.name
         args = tool_call.function.arguments
         args_dict = json.loads(args)
         tool_result = tool_map.get(function_name)(**args_dict)
         print(tool_result)
+    else:
+        print(chat.choices[0].message.content)
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
