@@ -17,6 +17,9 @@ def read_file(file_path: str):
     return content
 
 
+tool_map: dict = {"read_file": read_file}
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("-p", required=True)
@@ -69,6 +72,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-tool_map: dict = {"read_file": read_file}
