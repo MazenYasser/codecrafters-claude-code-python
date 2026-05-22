@@ -29,8 +29,8 @@ def write_file(file_path: str, content: str):
     try:
         path = pathlib.Path(file_path)
         if not os.path.exists(path):
-            path.mkdir(mode=666, parents=True, exist_ok=True)
-        file = open(path)
+            path.parent.mkdir(mode=666, parents=True, exist_ok=True)
+        file = open(path, mode="w")
         output_lines = file.write(content)
         file.close()
         return output_lines
