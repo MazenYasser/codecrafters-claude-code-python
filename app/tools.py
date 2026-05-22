@@ -1,6 +1,7 @@
 import json
 import pathlib
 import sys
+import os
 
 
 def execute_tool(tool_call):
@@ -13,14 +14,32 @@ def execute_tool(tool_call):
 
 
 def read_file(file_path: str):
-    path = pathlib.Path(file_path)
-    file = open(path)
-    content = file.read()
-    file.close()
-    return content
+    try:
+        path = pathlib.Path(file_path)
+        file = open(path)
+        content = file.read()
+        file.close()
+        return content
+    except Exception as e:
+        print(f"Error during read_file: {e}", file=sys.stderr)
+        raise e
 
 
-tool_map: dict = {"Read": read_file}
+def write_file(file_path: str, content: str):
+    try:
+        path = pathlib.Path(file_path)
+        if not os.path.exists(path):
+            path.mkdir(mode=666, parents=True, exist_ok=True)
+        file = open(path)
+        output_lines = file.write(content)
+        file.close()
+        return output_lines
+    except Exception as e:
+        print(f"Error during write_file: {e}")
+        raise e
+
+
+tool_map: dict = {"Read": read_file, "Write": write_file}
 tool_definitions: list = [
     {
         "type": "function",
@@ -38,5 +57,26 @@ tool_definitions: list = [
                 "required": ["file_path"],
             },
         },
-    }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "Write",
+            "description": "Write content to a file",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "file_path": {
+                        "type": "string",
+                        "description": "The path pointing to the file to write content in",
+                    },
+                    "content": {
+                        "type": "string",
+                        "description": "The content to write into the file",
+                    },
+                },
+                "required": ["file_path", "content"],
+            },
+        },
+    },
 ]
