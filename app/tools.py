@@ -5,12 +5,16 @@ import os
 
 
 def execute_tool(tool_call):
-    function_name: str = tool_call.function.name
-    args = tool_call.function.arguments
-    args_dict = json.loads(args)
-    tool_result = tool_map.get(function_name)(**args_dict)
-    print(f"tool_result: {tool_result}", file=sys.stderr)
-    return tool_result
+    try:
+        function_name: str = tool_call.function.name
+        args = tool_call.function.arguments
+        args_dict = json.loads(args)
+        tool_result = tool_map.get(function_name)(**args_dict)
+        print(f"tool_result: {tool_result}", file=sys.stderr)
+        return tool_result
+    except Exception as e:
+        print(f"Error executing tool: {function_name} | {e}")
+        raise e
 
 
 def read_file(file_path: str):
