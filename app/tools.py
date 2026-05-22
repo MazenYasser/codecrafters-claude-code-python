@@ -31,9 +31,9 @@ def write_file(file_path: str, content: str):
         if not os.path.exists(path):
             path.parent.mkdir(mode=666, parents=True, exist_ok=True)
         file = open(path, mode="w")
-        output_lines = file.write(content)
+        file.write(content)
         file.close()
-        return output_lines
+        return content
     except Exception as e:
         print(f"Error during write_file: {e}")
         raise e
