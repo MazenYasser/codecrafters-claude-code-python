@@ -13,7 +13,7 @@ def execute_tool(tool_call):
         print(f"tool_result: {tool_result}", file=sys.stderr)
         return tool_result
     except Exception as e:
-        print(f"Error executing tool: {function_name} | {e}")
+        print(f"Error executing tool: {function_name} --> {e}")
         raise e
 
 
