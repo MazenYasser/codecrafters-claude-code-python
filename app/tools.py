@@ -1,7 +1,10 @@
 import json
 import pathlib
-import sys
 import os
+import sys
+import argparse
+import shlex
+import subprocess
 
 
 def execute_tool(tool_call):
@@ -43,7 +46,23 @@ def write_file(file_path: str, content: str):
         raise e
 
 
-tool_map: dict = {"Read": read_file, "Write": write_file}
+def execute_bash(command: str):
+    args_list = shlex.split(command)
+    print(f"Args list from shlex: {args_list}")
+    parser = argparse.ArgumentParser()
+    for i in range(len(args_list)):
+        if args_list[i].startswith("-"):
+            parser.add_argument(args_list[i])
+        elif args_list[i].startswith("--"):
+            parser.add_argument(args_list[i], args_list[i + 1])
+        else:
+            continue
+    parsed_args = parser.parse_args(args_list)
+    command_output = subprocess.run(parsed_args)
+    return command_output
+
+
+tool_map: dict = {"Read": read_file, "Write": write_file, "Bash": execute_bash}
 tool_definitions: list = [
     {
         "type": "function",
@@ -80,6 +99,23 @@ tool_definitions: list = [
                     },
                 },
                 "required": ["file_path", "content"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "Bash",
+            "description": "Execute a shell command through Bash",
+            "parameters": {
+                "type": "object",
+                "required": ["command"],
+                "properties": {
+                    "command": {
+                        "type": "string",
+                        "description": "The bash command to execute",
+                    }
+                },
             },
         },
     },
