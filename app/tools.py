@@ -47,10 +47,9 @@ def write_file(file_path: str, content: str):
 
 
 def execute_bash(command: str):
+    path = pathlib.Path(__file__)
     args_list = shlex.split(command)
-    command_output = subprocess.run(args_list, capture_output=True)
-    print(f"command_output stderr: {command_output.stderr}")
-    print(f"command_output stdout: {command_output.stdout}")
+    command_output = subprocess.run(args_list, capture_output=True, cwd=path)
     return (
         command_output.stdout
         if command_output.returncode == 0
