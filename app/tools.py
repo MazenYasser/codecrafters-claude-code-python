@@ -48,10 +48,14 @@ def write_file(file_path: str, content: str):
 
 def execute_bash(command: str):
     args_list = shlex.split(command)
-    command_output = subprocess.run(args_list)
+    command_output = subprocess.run(args_list, capture_output=True)
     print(f"command_output stderr: {command_output.stderr}")
     print(f"command_output stdout: {command_output.stdout}")
-    return {"stdout": command_output.stdout, "returncode": command_output.returncode}
+    return (
+        command_output.stdout
+        if command_output.returncode == 1
+        else command_output.stderr
+    )
 
 
 tool_map: dict = {"Read": read_file, "Write": write_file, "Bash": execute_bash}
