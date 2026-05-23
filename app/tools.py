@@ -53,7 +53,7 @@ def execute_bash(command: str):
     print(f"command_output stdout: {command_output.stdout}")
     return (
         command_output.stdout
-        if command_output.returncode == 1
+        if command_output.returncode == 0
         else command_output.stderr
     )
 
