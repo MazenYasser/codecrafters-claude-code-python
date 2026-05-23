@@ -1,8 +1,6 @@
 import json
 import pathlib
-import os
 import sys
-import argparse
 import shlex
 import subprocess
 
@@ -16,44 +14,53 @@ def execute_tool(tool_call):
         print(f"tool_result: {tool_result}", file=sys.stderr)
         return tool_result
     except Exception as e:
-        print(f"Error executing tool: {function_name} --> {e}")
-        raise e
+        error_message = f"Error executing tool: {function_name} --> {e}"
+        print(error_message, file=sys.stderr)
+        return error_message
 
 
 def read_file(file_path: str):
     try:
         path = pathlib.Path(file_path)
-        file = open(path)
-        content = file.read()
-        file.close()
+        content = path.read_text()
         return content
     except Exception as e:
-        print(f"Error during read_file: {e}", file=sys.stderr)
-        raise e
+        error_message = f"Error during read_file: {e}"
+        print(error_message, file=sys.stderr)
+        return error_message
 
 
 def write_file(file_path: str, content: str):
     try:
         path = pathlib.Path(file_path)
-        if not os.path.exists(path):
-            path.parent.mkdir(mode=666, parents=True, exist_ok=True)
-        file = open(path, mode="w")
-        file.write(content)
-        file.close()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content)
         return content
     except Exception as e:
-        print(f"Error during write_file: {e}")
-        raise e
+        error_message = f"Error during write_file: {e}"
+        print(error_message, file=sys.stderr)
+        return error_message
 
 
 def execute_bash(command: str):
     args_list = shlex.split(command)
-    command_output = subprocess.run(args_list, capture_output=True)
-    return (
-        str(command_output.stdout)
-        if command_output.returncode == 0
-        else str(command_output.stderr)
-    )
+    try:
+        command_output = subprocess.run(
+            args_list, capture_output=True, text=True, timeout=60
+        )
+        return (
+            str(
+                f"Command output: {command_output.stdout}, returncode: {command_output.returncode}"
+            )
+            if command_output.returncode == 0
+            else str(
+                f" Command output: {command_output.stderr}, returncode: {command_output.returncode}"
+            )
+        )
+    except Exception as e:
+        error_message = f"Error executing bash command: {e}"
+        print(error_message, file=sys.stderr)
+        return error_message
 
 
 tool_map: dict = {"Read": read_file, "Write": write_file, "Bash": execute_bash}

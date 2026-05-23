@@ -7,6 +7,7 @@ from openai import OpenAI
 
 API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
+MAX_TURNS = 50
 
 
 def main():
@@ -16,8 +17,11 @@ def main():
     if not API_KEY:
         raise RuntimeError("OPENROUTER_API_KEY is not set")
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
+
     messages = [{"role": "user", "content": args.p}]
-    while True:
+
+    current_turn = 0
+    while current_turn <= MAX_TURNS:
         chat = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
             messages=messages,
@@ -27,7 +31,7 @@ def main():
         if not chat.choices or len(chat.choices) == 0:
             raise RuntimeError("no choices in response")
 
-        messages.append(chat.choices[0].message)
+        messages.append(chat.choices[0].message.model_dump(exclude_none=True))
 
         tool_calls = chat.choices[0].message.tool_calls
         if not tool_calls:
@@ -40,9 +44,7 @@ def main():
                 messages.append(
                     {"role": "tool", "tool_call_id": tool_call.id, "content": result}
                 )
-
-    # You can use print statements as follows for debugging, they'll be visible when running tests.
-    print("Logs from your program will appear here!", file=sys.stderr)
+        current_turn += 1
 
 
 if __name__ == "__main__":
