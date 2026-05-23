@@ -51,7 +51,7 @@ def execute_bash(command: str):
     command_output = subprocess.run(args_list)
     print(f"command_output stderr: {command_output.stderr}")
     print(f"command_output stdout: {command_output.stdout}")
-    return command_output.stdout
+    return {"stdout": command_output.stdout, "returncode": command_output.returncode}
 
 
 tool_map: dict = {"Read": read_file, "Write": write_file, "Bash": execute_bash}
