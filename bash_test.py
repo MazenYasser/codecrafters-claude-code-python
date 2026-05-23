@@ -5,7 +5,6 @@ import subprocess
 
 def execute_bash(command: str):
     args_list = shlex.split(command)
-    print(f"Args list from shlex: {args_list}")
     command_output = subprocess.run(args_list)
     return command_output
 
