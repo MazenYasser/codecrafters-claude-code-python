@@ -49,7 +49,8 @@ def write_file(file_path: str, content: str):
 def execute_bash(command: str):
     args_list = shlex.split(command)
     command_output = subprocess.run(args_list)
-    return command_output
+    print(f"command output stderr: {command_output.stderr}")
+    return command_output.stdout
 
 
 tool_map: dict = {"Read": read_file, "Write": write_file, "Bash": execute_bash}
